@@ -1,0 +1,31 @@
+{% extends "events/base.html" %}
+
+{% block content %}
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-9">
+                <div class="card">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Оставьте сообщение</h2>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="id_name" class="form-label">Имя</label>
+                            <input id="id_name" name="name" type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email</label>
+                            <input id="id_email" name="email" type="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_message" class="form-label">Сообщение</label>
+                            <textarea id="id_message" name="message" class="form-control" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                    </form>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

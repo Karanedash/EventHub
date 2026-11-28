@@ -44,3 +44,11 @@ def reg(request, event_id):
 
     data = {"form": form, "event": event}
     return render(request, "events/details.html", data)
+
+
+def about(request):
+    return render(request, "events/about.html")
+
+
+def contacts(request):
+    return render(request, "events/contacts.html")
