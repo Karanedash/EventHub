@@ -36,3 +36,6 @@ class ContactMessage(models.Model):
     email = models.CharField("Email", max_length=25)
     message = models.TextField("Комментарий")
     created_at = models.DateTimeField("Дата создания", default=timezone.now)
+
+    def __str__(self):
+        return f"Сообщение от {self.name}"

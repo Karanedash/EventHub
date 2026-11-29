@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Event, Registration
+from .models import Event, Registration, ContactMessage
 # Register your models here.
 class AdminEvent(admin.ModelAdmin):
     search_fields = ("title", "location")
@@ -19,3 +19,13 @@ class AdminRegister(admin.ModelAdmin):
 
 
 admin.site.register(Registration, AdminRegister)
+
+
+class AdminContact(admin.ModelAdmin):
+    readonly_fields = ["name", "email", "message", "created_at"]
+    search_fields = ("name", "email")
+
+    def has_add_permission(self, request):
+        return False
+
+admin.site.register(ContactMessage, AdminContact)

@@ -2,7 +2,7 @@ from django.core.paginator import Paginator
 from django.utils import timezone
 from django.views.generic import ListView
 
-from .forms import RegistrationForm
+from .forms import RegistrationForm, ContactForm
 from django.shortcuts import get_object_or_404, render, redirect
 from .models import Event, Registration
 from django.contrib import messages
@@ -57,4 +57,16 @@ def about(request):
 
 
 def contacts(request):
-    return render(request, "events/contacts.html")
+    if request.method == "POST":
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data["email"].strip().lower()
+            contact = form.save(commit=False)
+            contact.email = email
+            contact.save()
+            messages.success(request, "Сообщение успешно отправлено!")
+            return redirect("contacts")
+    else:
+        form = ContactForm()
+
+    return render(request, "events/contacts.html", {"form": form})
