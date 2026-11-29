@@ -1,4 +1,7 @@
+from django.core.paginator import Paginator
 from django.utils import timezone
+from django.views.generic import ListView
+
 from .forms import RegistrationForm
 from django.shortcuts import get_object_or_404, render, redirect
 from .models import Event, Registration
@@ -14,7 +17,10 @@ def main(request):
 
 def event_list(request):
     full_event_list = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by("date")
-    context = {"full_event_list": full_event_list}
+    paginator = Paginator(full_event_list, 6)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+    context = {"full_event_list": full_event_list, "page_obj": page_obj}
     return render(request, "events/event_list.html", context)
 
 
