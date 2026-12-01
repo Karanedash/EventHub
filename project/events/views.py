@@ -1,11 +1,15 @@
+from django.conf import settings
 from django.core.paginator import Paginator
 from django.utils import timezone
 from django.views.generic import ListView
-
+from django.core.signing import Signer, SignatureExpired, BadSignature
+from django.core.signing import TimestampSigner
 from .forms import RegistrationForm, ContactForm
 from django.shortcuts import get_object_or_404, render, redirect
 from .models import Event, Registration
 from django.contrib import messages
+from django.core.mail import send_mail
+from django.urls import reverse
 # Create your views here.
 
 
@@ -37,7 +41,7 @@ def reg(request, event_id):
     form = RegistrationForm(request.POST)
     if form.is_valid():
         email = form.cleaned_data["email"].strip().lower()
-        if Registration.objects.filter(email=email, event=event).exists():
+        if Registration.objects.filter(email=email, event=event).exists() and not Registration.objects.filter(status="cancelled"):
             form.add_error("email", "Такой email уже записан на мероприятие")
         else:
             registration = form.save(commit=False)
@@ -45,11 +49,53 @@ def reg(request, event_id):
             registration.email = email
             registration.status = "new"
             registration.save()
-            messages.success(request, "Вы успешно зарегистрировались!")
+
+            mail(request, registration)
+            messages.info(request, "Ваша заявка принята! На вашу почту отправлено письмо, подтвердите регистрацию, перейдя по ссылке.")
             return redirect("details", event_id=event.id)
 
     data = {"form": form, "event": event}
     return render(request, "events/details.html", data)
+
+
+def mail(request, registration):
+    signer = TimestampSigner()
+    token = signer.sign(registration.id)
+    confirm_url = request.build_absolute_uri(reverse("confirm", args=[token]))
+
+    subject = "Подтвердите регистрацию на мероприятие."
+    message = f"Здравствуйте, {registration.name}! Вы записались на мероприятие {registration.event.title}. Перейдите по ссылке, чтобы подтвердить регистрацию {confirm_url}"
+    from_email = settings.EMAIL_HOST_USER
+    to_email = registration.email
+    send_mail(subject, message, from_email, [to_email], fail_silently=False, )
+
+
+def confirm(request, token):
+    signer = TimestampSigner()
+
+    try:
+        reg_id = signer.unsign(token, max_age=86400)
+        registration = get_object_or_404(Registration, pk=reg_id)
+        if registration.status == "new":
+            registration.status = "confirmed"
+            registration.save()
+            messages.success(request, "Вы успешно зарегистрировались!")
+        else:
+            messages.info(request, "Заявка уже принята.")
+        return redirect("details", event_id=registration.event.id)
+
+    except SignatureExpired:
+        reg_id = signer.unsign(token)
+        registration = get_object_or_404(Registration, pk=reg_id)
+        if registration.status == "new":
+            registration.status = "cancelled"
+            registration.save()
+        messages.error(request, "Срок действия ссылки истёк.")
+        return redirect("details", event_id=registration.event.id)
+
+    except BadSignature:
+        messages.error(request, "Некорректная ссылка подтверждения.")
+        return main(request)
 
 
 def about(request):
