@@ -33,7 +33,7 @@ class Registration(models.Model):
 
 class ContactMessage(models.Model):
     name = models.CharField("Имя", max_length=20)
-    email = models.CharField("Email", max_length=25)
+    email = models.EmailField("Email")
     message = models.TextField("Комментарий")
     created_at = models.DateTimeField("Дата создания", default=timezone.now)
 
