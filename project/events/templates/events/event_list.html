@@ -2,7 +2,7 @@
 
 {% block content %}
   <h2 class="text-center mb-4" id="closest">Мероприятия</h2>
-  <div class="row g-5">
+  <div class="row g-3">
     {% for event in page_obj %}
       <div class="col-12 col-md-6 col-lg-4">
           {% include "events/cards.html" %}

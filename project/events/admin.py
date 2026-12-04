@@ -33,8 +33,9 @@ admin.site.register(Event, AdminEvent)
 
 class AdminRegister(admin.ModelAdmin, ExportCsv):
     list_display = ["event", "name", "email", "created_at", "status"]
-    readonly_fields = ["event", "name", "email", "phone", "comment", "created_at", "status"]
-    search_fields = ("name", "email", "event", "status")
+    readonly_fields = ["event", "name", "email", "phone", "comment", "created_at"]
+    search_fields = ("name", "email")
+    list_filter = ("event", "status")
     actions = ["export_as_csv"]
 
     def has_add_permission(self, request):

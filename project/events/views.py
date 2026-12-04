@@ -20,16 +20,16 @@ def main(request):
 
 
 def event_list(request):
-    full_event_list = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by("date")
-    paginator = Paginator(full_event_list, 6)
+    event_list = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by("date")
+    paginator = Paginator(event_list, 6)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
-    context = {"full_event_list": full_event_list, "page_obj": page_obj}
+    context = {"event_list": event_list, "page_obj": page_obj}
     return render(request, "events/event_list.html", context)
 
 
 def details(request, event_id):
-    event = get_object_or_404(Event, pk=event_id, is_published=True)
+    event = get_object_or_404(Event, pk=event_id, is_published=True, date__gte=timezone.now())
     return render(request, "events/details.html", {"event": event, "form": RegistrationForm()})
 
 
@@ -41,7 +41,7 @@ def reg(request, event_id):
     form = RegistrationForm(request.POST)
     if form.is_valid():
         email = form.cleaned_data["email"].strip().lower()
-        if Registration.objects.filter(email=email, event=event).exists() and not Registration.objects.filter(status="cancelled"):
+        if Registration.objects.filter(email=email, event=event).exists() and not Registration.objects.filter(email=email, event=event, status="cancelled"):
             form.add_error("email", "Такой email уже записан на мероприятие")
         else:
             registration = form.save(commit=False)
