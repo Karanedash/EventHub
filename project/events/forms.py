@@ -1,6 +1,6 @@
 import re
 
-from .models import Registration
+from .models import Registration, ContactMessage
 from django.forms import ModelForm
 from django import forms
 from django.core.validators import RegexValidator
@@ -8,7 +8,7 @@ from django.core.validators import RegexValidator
 class RegistrationForm(ModelForm):
     class Meta:
         model = Registration
-        fields = ['name', 'email', 'phone', 'comment']
+        fields = ["name", "email", "phone", "comment"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Имя"}),
             "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "Email"}),
@@ -21,6 +21,22 @@ class RegistrationForm(ModelForm):
         if phone and not re.fullmatch(r"^(\+7|8)[0-9]{10}$", phone):
             raise forms.ValidationError("Введите корректный номер телефона!")
         return phone
+
+    def clean_name(self):
+        name = self.cleaned_data["name"]
+        if name and not re.fullmatch(r"^[a-zA-Zа-яА-Я\s-]+$", name):
+            raise forms.ValidationError("Имя не должно содержать цифр!")
+        return name
+
+class ContactForm(ModelForm):
+    class Meta:
+        model = ContactMessage
+        fields = ["name", "email", "message"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Имя"}),
+            "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "Email"}),
+            "message": forms.Textarea(attrs={"class": "form-control", "placeholder": "Сообщение"}),
+        }
 
     def clean_name(self):
         name = self.cleaned_data["name"]

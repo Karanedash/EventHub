@@ -1,0 +1,36 @@
+{% extends "events/base.html" %}
+
+{% block content %}
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-9 col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="h5 mb-3">Оставьте сообщение</h2>
+                        <form action="{% url 'contacts' %}" method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                {{ form.name }}
+                                {{ form.name.errors }}
+                            </div>
+                            <div class="mb-3">
+                                {{ form.email }}
+                                {{ form.email.errors }}
+                            </div>
+                            <div class="mb-3">
+                                {{ form.message }}
+                                {{ form.message.errors }}
+                            </div>
+                            {% if messages %}
+                                {% for message in messages %}
+                                    <div class="alert alert-success">{{ message }}</div>
+                                {% endfor %}
+                            {% endif %}
+                            <button type="submit" class="btn btn-primary">Отправить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
