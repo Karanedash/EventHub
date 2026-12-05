@@ -10,6 +10,7 @@ from .models import Event, Registration
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.urls import reverse
+import smtplib
 # Create your views here.
 
 
@@ -20,11 +21,11 @@ def main(request):
 
 
 def event_list(request):
-    event_list = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by("date")
-    paginator = Paginator(event_list, 6)
+    events_list = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by("date")
+    paginator = Paginator(events_list, 6)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
-    context = {"event_list": event_list, "page_obj": page_obj}
+    context = {"events_list": events_list, "page_obj": page_obj}
     return render(request, "events/event_list.html", context)
 
 
@@ -41,7 +42,7 @@ def reg(request, event_id):
     form = RegistrationForm(request.POST)
     if form.is_valid():
         email = form.cleaned_data["email"].strip().lower()
-        if Registration.objects.filter(email=email, event=event).exists() and not Registration.objects.filter(email=email, event=event, status="cancelled"):
+        if Registration.objects.filter(email=email, event=event).exclude(status="cancelled").exists():
             form.add_error("email", "Такой email уже записан на мероприятие")
         else:
             registration = form.save(commit=False)
@@ -50,8 +51,13 @@ def reg(request, event_id):
             registration.status = "new"
             registration.save()
 
-            mail(request, registration)
-            messages.info(request, "Ваша заявка принята! На вашу почту отправлено письмо, подтвердите регистрацию, перейдя по ссылке.")
+            if mail(request, registration):
+                messages.info(request,"Ваша заявка принята! На вашу почту отправлено письмо, подтвердите регистрацию, перейдя по ссылке.")
+            else:
+                registration.delete()
+                messages.error(request, "Ошибка отправки письма.")
+
+
             return redirect("details", event_id=event.id)
 
     data = {"form": form, "event": event}
@@ -67,7 +73,12 @@ def mail(request, registration):
     message = f"Здравствуйте, {registration.name}! Вы записались на мероприятие {registration.event.title}. Перейдите по ссылке, чтобы подтвердить регистрацию {confirm_url}"
     from_email = settings.EMAIL_HOST_USER
     to_email = registration.email
-    send_mail(subject, message, from_email, [to_email], fail_silently=False, )
+    try:
+        send_mail(subject, message, from_email, [to_email], fail_silently=False,)
+        return True
+
+    except (smtplib.SMTPException, ConnectionError, TimeoutError):
+        return False
 
 
 def confirm(request, token):
