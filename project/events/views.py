@@ -41,7 +41,7 @@ def reg(request, event_id):
 
     form = RegistrationForm(request.POST)
     if form.is_valid():
-        email = form.cleaned_data["email"].strip().lower()
+        email = form.cleaned_data["email"]
         if Registration.objects.filter(email=email, event=event).exclude(status="cancelled").exists():
             form.add_error("email", "Такой email уже записан на мероприятие")
         else:
@@ -56,7 +56,6 @@ def reg(request, event_id):
             else:
                 registration.delete()
                 messages.error(request, "Ошибка отправки письма.")
-
 
             return redirect("details", event_id=event.id)
 
@@ -117,10 +116,7 @@ def contacts(request):
     if request.method == "POST":
         form = ContactForm(request.POST)
         if form.is_valid():
-            email = form.cleaned_data["email"].strip().lower()
-            contact = form.save(commit=False)
-            contact.email = email
-            contact.save()
+            form.save()
             messages.success(request, "Сообщение успешно отправлено!")
             return redirect("contacts")
     else:
