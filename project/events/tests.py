@@ -174,7 +174,6 @@ class RegistrationModelTest(TestCase):
 
     # проверка валидации поля телефона
     def test_phone_field_validation(self):
-        event = make_event(title="test")
         invalid_phones = [
             "+7999abcd123",
             "+799912345",
