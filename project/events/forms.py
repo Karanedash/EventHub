@@ -10,10 +10,16 @@ class RegistrationForm(ModelForm):
         model = Registration
         fields = ["name", "email", "phone", "comment"]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Имя"}),
-            "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "Email"}),
-            "phone": forms.TextInput(attrs={"class": "form-control", "placeholder": "Телефон"}),
-            "comment": forms.Textarea(attrs={"class": "form-control", "placeholder": "Комментарий"}),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+            "phone": forms.TextInput(attrs={"class": "form-control"}),
+            "comment": forms.Textarea(attrs={"class": "form-control"}),
+        }
+        labels = {
+            "name": "Имя",
+            "email": "Email",
+            "phone": "Телефон",
+            "comment": "Комментарий",
         }
 
     def clean_phone(self):
@@ -36,9 +42,14 @@ class ContactForm(ModelForm):
         model = ContactMessage
         fields = ["name", "email", "message"]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Имя"}),
-            "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "Email"}),
-            "message": forms.Textarea(attrs={"class": "form-control", "placeholder": "Сообщение"}),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+            "message": forms.Textarea(attrs={"class": "form-control"}),
+        }
+        labels = {
+            "name": "Имя",
+            "email": "Email",
+            "message": "Сообщение",
         }
 
     def clean_name(self):

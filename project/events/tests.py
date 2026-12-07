@@ -1,7 +1,6 @@
 from datetime import timedelta
 from http.client import responses
 
-from django.template.base import kwarg_re
 
 from .forms import RegistrationForm, ContactForm
 from django.test import TestCase
@@ -102,7 +101,7 @@ class RegistrationModelTest(TestCase):
             "name": "max",
             "email": "max@example.com",
             "phone": "+79991234567",
-            "comment": "test"
+            "comment": "test",
         }
 
     # проверка открытия формы
@@ -161,7 +160,7 @@ class RegistrationModelTest(TestCase):
         invalid_phones = [
             "+7999abcd123",
             "+799912345",
-            "+19991234567"
+            "+19991234567",
         ]
 
         for bad_phone in invalid_phones:
@@ -203,7 +202,7 @@ class ContactMessageModelTest(TestCase):
         self.valid_data = {
             "name": "max",
             "email": "max@example.com",
-            "message": "test"
+            "message": "test",
         }
 
     # проверка открытия формы
