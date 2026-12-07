@@ -111,7 +111,7 @@ def confirm(request, token):
 
     except BadSignature:
         messages.error(request, "Некорректная ссылка подтверждения.")
-        return main(request)
+        return redirect("main")
 
 
 def about(request):
