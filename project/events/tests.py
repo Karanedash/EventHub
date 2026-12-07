@@ -195,6 +195,20 @@ class RegistrationModelTest(TestCase):
         self.assertFormError(response2.context["form"],"email","Такой email уже записан на мероприятие")
         self.assertEqual(Registration.objects.count(), 1)
 
+    # проверка контроля вместимости
+    def test_event_capacity(self):
+        self.event.capacity = 1
+        self.event.save()
+
+        response1 = self.client.post(self.reg_url, data=self.valid_data)
+        self.assertEqual(response1.status_code, 302)
+        self.assertEqual(Registration.objects.count(), 1)
+
+        data = {**self.valid_data, "email":"exm@example.com"}
+        response2 = self.client.post(self.reg_url, data=data)
+        self.assertContains(response2, "На мероприятии не осталось мест :(")
+        self.assertEqual(Registration.objects.count(), 1)
+
 
 class ContactMessageModelTest(TestCase):
     def setUp(self):

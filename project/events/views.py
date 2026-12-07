@@ -36,11 +36,17 @@ def details(request, event_id):
 
 def reg(request, event_id):
     event = get_object_or_404(Event, pk=event_id, is_published=True)
+
     if request.method != "POST":
         return redirect("details", event_id=event.id)
 
+    count = Registration.objects.filter(event=event).exclude(status="cancelled").count()
     form = RegistrationForm(request.POST)
-    if form.is_valid():
+
+    if event.capacity is not None and count >= event.capacity:
+        messages.error(request, "На мероприятии не осталось мест :(")
+
+    elif form.is_valid():
         email = form.cleaned_data["email"]
         if Registration.objects.filter(email=email, event=event).exclude(status="cancelled").exists():
             form.add_error("email", "Такой email уже записан на мероприятие")
