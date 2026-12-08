@@ -75,7 +75,11 @@ def mail(request, registration):
     confirm_url = request.build_absolute_uri(reverse("confirm", args=[token]))
 
     subject = "Подтвердите регистрацию на мероприятие."
-    message = f"Здравствуйте, {registration.name}! Вы записались на мероприятие {registration.event.title}. Перейдите по ссылке, чтобы подтвердить регистрацию {confirm_url}"
+    message = (
+        f"Здравствуйте, {registration.name}! Вы записались на мероприятие "
+        f"{registration.event.title} ({registration.event.date:%d.%m.%Y %H:%M})."
+        f"Перейдите по ссылке, чтобы подтвердить регистрацию {confirm_url}"
+    )
     from_email = settings.EMAIL_HOST_USER
     to_email = registration.email
     try:
