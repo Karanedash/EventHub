@@ -36,12 +36,18 @@ def details(request, event_id):
 
 def reg(request, event_id):
     event = get_object_or_404(Event, pk=event_id, is_published=True)
+
     if request.method != "POST":
         return redirect("details", event_id=event.id)
 
+    count = Registration.objects.filter(event=event).exclude(status="cancelled").count()
     form = RegistrationForm(request.POST)
-    if form.is_valid():
-        email = form.cleaned_data["email"].strip().lower()
+
+    if event.capacity is not None and count >= event.capacity:
+        messages.error(request, "На мероприятии не осталось мест :(")
+
+    elif form.is_valid():
+        email = form.cleaned_data["email"]
         if Registration.objects.filter(email=email, event=event).exclude(status="cancelled").exists():
             form.add_error("email", "Такой email уже записан на мероприятие")
         else:
@@ -57,7 +63,6 @@ def reg(request, event_id):
                 registration.delete()
                 messages.error(request, "Ошибка отправки письма.")
 
-
             return redirect("details", event_id=event.id)
 
     data = {"form": form, "event": event}
@@ -70,7 +75,11 @@ def mail(request, registration):
     confirm_url = request.build_absolute_uri(reverse("confirm", args=[token]))
 
     subject = "Подтвердите регистрацию на мероприятие."
-    message = f"Здравствуйте, {registration.name}! Вы записались на мероприятие {registration.event.title}. Перейдите по ссылке, чтобы подтвердить регистрацию {confirm_url}"
+    message = (
+        f"Здравствуйте, {registration.name}! Вы записались на мероприятие "
+        f"{registration.event.title} ({registration.event.date:%d.%m.%Y %H:%M})."
+        f"Перейдите по ссылке, чтобы подтвердить регистрацию {confirm_url}"
+    )
     from_email = settings.EMAIL_HOST_USER
     to_email = registration.email
     try:
@@ -106,7 +115,7 @@ def confirm(request, token):
 
     except BadSignature:
         messages.error(request, "Некорректная ссылка подтверждения.")
-        return main(request)
+        return redirect("main")
 
 
 def about(request):
@@ -117,10 +126,7 @@ def contacts(request):
     if request.method == "POST":
         form = ContactForm(request.POST)
         if form.is_valid():
-            email = form.cleaned_data["email"].strip().lower()
-            contact = form.save(commit=False)
-            contact.email = email
-            contact.save()
+            form.save()
             messages.success(request, "Сообщение успешно отправлено!")
             return redirect("contacts")
     else:

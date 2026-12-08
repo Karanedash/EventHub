@@ -10,14 +10,17 @@
                         <form action="{% url 'contacts' %}" method="post">
                             {% csrf_token %}
                             <div class="mb-3">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
                                 {{ form.name }}
                                 {{ form.name.errors }}
                             </div>
                             <div class="mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
                                 {{ form.email }}
                                 {{ form.email.errors }}
                             </div>
                             <div class="mb-3">
+                                <label for="{{ form.message.id_for_label }}" class="form-label">{{ form.message.label }}</label>
                                 {{ form.message }}
                                 {{ form.message.errors }}
                             </div>

@@ -30,6 +30,15 @@ class Registration(models.Model):
     def __str__(self):
         return f"Запись на мероприятие {self.event.title}"
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "email"],
+                condition=~models.Q(status="cancelled"),
+                name="unique_active_event_email",
+            ),
+        ]
+
 
 class ContactMessage(models.Model):
     name = models.CharField("Имя", max_length=20)

@@ -10,10 +10,16 @@ class RegistrationForm(ModelForm):
         model = Registration
         fields = ["name", "email", "phone", "comment"]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Имя"}),
-            "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "Email"}),
-            "phone": forms.TextInput(attrs={"class": "form-control", "placeholder": "Телефон"}),
-            "comment": forms.Textarea(attrs={"class": "form-control", "placeholder": "Комментарий"}),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+            "phone": forms.TextInput(attrs={"class": "form-control"}),
+            "comment": forms.Textarea(attrs={"class": "form-control"}),
+        }
+        labels = {
+            "name": "Имя",
+            "email": "Email",
+            "phone": "Телефон",
+            "comment": "Комментарий",
         }
 
     def clean_phone(self):
@@ -25,21 +31,32 @@ class RegistrationForm(ModelForm):
     def clean_name(self):
         name = self.cleaned_data["name"]
         if name and not re.fullmatch(r"^[a-zA-Zа-яА-Я\s-]+$", name):
-            raise forms.ValidationError("Имя не должно содержать цифр!")
+            raise forms.ValidationError("Имя должно состоять только из букв!")
         return name
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
 
 class ContactForm(ModelForm):
     class Meta:
         model = ContactMessage
         fields = ["name", "email", "message"]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Имя"}),
-            "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "Email"}),
-            "message": forms.Textarea(attrs={"class": "form-control", "placeholder": "Сообщение"}),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+            "message": forms.Textarea(attrs={"class": "form-control"}),
+        }
+        labels = {
+            "name": "Имя",
+            "email": "Email",
+            "message": "Сообщение",
         }
 
     def clean_name(self):
         name = self.cleaned_data["name"]
         if name and not re.fullmatch(r"^[a-zA-Zа-яА-Я\s-]+$", name):
-            raise forms.ValidationError("Имя не должно содержать цифр!")
+            raise forms.ValidationError("Имя должно состоять только из букв!")
         return name
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
